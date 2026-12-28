@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="vi" data-cost="4">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tính xác suất roll TFT</title>
+<meta name="description" content="Tính xác suất tìm đủ bản để nâng tướng TFT Mùa 19 lên 2 sao hoặc 3 sao, theo cấp, số vàng và số bản còn trong kho.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141217);--ink:light-dark(#17141c,#f1eef5);--soft:light-dark(#5d5866,#aca5b6);--line:light-dark(#dcd8e1,#38333f);--field:light-dark(#f5f3f7,#211d27)}
+[data-cost="1"]{--c:#4d5763;--on:#fff;--m:light-dark(#4d5763,#a5b0bd)}
+[data-cost="2"]{--c:#14703a;--on:#fff;--m:light-dark(#14703a,#4fc07f)}
+[data-cost="3"]{--c:#1b5dbb;--on:#fff;--m:light-dark(#1b5dbb,#6ea8f7)}
+[data-cost="4"]{--c:#9a1a86;--on:#fff;--m:light-dark(#9a1a86,#e673d3)}
+[data-cost="5"]{--c:#f2b632;--on:#201600;--m:light-dark(#9a6700,#f2b632)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+header,main,footer{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+header{background:var(--c);color:var(--on)}
+.in{max-width:1120px;margin:auto}
+h1{font-size:18px;font-weight:600;margin:0 0 16px}
+h2{font-size:20px;line-height:1.25;margin:0 0 4px}
+p{margin:0}
+.top{display:grid;grid-template-columns:minmax(0,1fr);gap:20px 48px;align-items:center}
+output{display:block;font-size:clamp(64px,11vw,120px);font-weight:750;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+#say{font-size:18px;margin-top:10px;max-width:34ch}
+#stock{margin-top:6px}
+svg{display:block;width:100%;height:220px;cursor:crosshair;touch-action:pan-y;font-size:13px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 28px}
+.f>label,legend{display:block;font-weight:600;margin-bottom:6px;padding:0}
+fieldset{border:0;margin:0;padding:0}
+.hint{color:var(--soft);font-size:14px;margin-top:6px}
+select,input[type=number],button{font:inherit;color:inherit;background:var(--field);border:1px solid var(--line);border-radius:8px;min-height:44px}
+select{width:100%;padding:0 10px}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px}
+input[type=number]{width:100%;text-align:center;appearance:textfield;-moz-appearance:textfield}
+input::-webkit-inner-spin-button{display:none}
+button{cursor:pointer;padding:0 14px}
+button:disabled{opacity:.4;cursor:default}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--m)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg label{display:grid;place-items:center;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--field);cursor:pointer;position:relative}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg label:has(:checked){background:var(--c);color:var(--on);border-color:var(--c);font-weight:600}
+:focus-visible,.seg label:has(:focus-visible){outline:3px solid var(--m);outline-offset:2px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:36px 56px;margin-top:44px}
+.bars{margin-top:14px}
+.row{display:grid;grid-template-columns:76px minmax(0,1fr) 62px;gap:12px;align-items:center;width:100%;min-height:36px;padding:0 6px;text-align:left}
+button.row{background:none;border-color:transparent;min-height:44px}
+button.row:hover{background:var(--field)}
+button.row[aria-pressed=true]{border-color:var(--m);font-weight:650}
+.row i{display:block;height:14px;border-radius:0 4px 4px 0;background:var(--m);min-width:1px}
+.row b{font-weight:inherit;text-align:right;font-variant-numeric:tabular-nums}
+details{margin-top:36px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+summary::before{content:"+";width:1.2em;font-weight:400}
+[open]>summary::before{content:"−"}
+details ul{margin:0;padding-left:1.2em;max-width:70ch}
+details li{margin-bottom:6px}
+table{border-collapse:collapse;width:100%;max-width:420px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}
+footer{color:var(--soft);font-size:14px;padding-top:0}
+a{color:inherit}
+@media(min-width:760px){.top{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}svg{height:290px}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<h1>Tính xác suất roll TFT, Mùa 19</h1>
+<div class="top">
+<div><output id="big" for="champ level gold owned taken other"></output><p id="say" aria-live="polite"></p><p id="stock"></p></div>
+<svg id="chart" role="img" aria-label="Xác suất theo số vàng dùng để roll"></svg>
+</div></div></header>
+<main><div class="in">
+<div class="form">
+<div class="f"><label for="champ">Tướng cần tìm</label><select id="champ"></select></div>
+<fieldset class="f"><legend>Mục tiêu</legend><div class="seg"><label><input type="radio" name="star" id="star2" value="2">2 sao</label><label><input type="radio" name="star" id="star3" value="3">3 sao</label></div></fieldset>
+<div class="f"><label for="level">Cấp của bạn</label><div class="step"><button data-d="-1" aria-label="Giảm cấp">−</button><input type="number" inputmode="numeric" id="level"><button data-d="1" aria-label="Tăng cấp">+</button></div></div>
+<div class="f"><label for="owned">Số bản bạn đang có</label><div class="step"><button data-d="-1" aria-label="Bớt một bản đang có">−</button><input type="number" inputmode="numeric" id="owned"><button data-d="1" aria-label="Thêm một bản đang có">+</button></div><p class="hint">Tướng 2 sao tính là 3 bản.</p></div>
+<div class="f"><label for="taken">Số bản đối thủ đang giữ</label><div class="step"><button data-d="-1" aria-label="Bớt một bản đối thủ giữ">−</button><input type="number" inputmode="numeric" id="taken"><button data-d="1" aria-label="Thêm một bản đối thủ giữ">+</button></div><p class="hint">Của đúng tướng này.</p></div>
+<div class="f"><label for="other">Tướng khác cùng giá đã bị mua</label><div class="step"><button data-d="-1" aria-label="Bớt một bản tướng khác">−</button><input type="number" inputmode="numeric" id="other"><button data-d="1" aria-label="Thêm một bản tướng khác">+</button></div><p class="hint">Tổng số bản cả bàn đang giữ, kể cả bạn. Không rõ thì để 0.</p></div>
+<div class="f" style="grid-column:1/-1"><label for="gold">Vàng dùng để roll và mua</label><div style="display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:14px"><input type="range" id="slide" min="0" max="200" aria-label="Kéo để chọn số vàng"><input type="number" inputmode="numeric" id="gold"></div><p class="hint" id="need"></p></div>
+</div>
+<div class="two">
+<section><h2>Cùng số vàng, ở cấp khác</h2><p class="hint">Chưa trừ vàng lên cấp. Bấm để chọn cấp.</p><div class="bars" id="levels"></div></section>
+<section><h2>Tìm được ít nhất bao nhiêu bản</h2><p class="hint" id="atl"></p><div class="bars" id="copies"></div></section>
+</div>
+<details><summary>Bảng số theo mức vàng</summary><table><thead><tr><th scope="col">Vàng</th><th scope="col">Xác suất</th></tr></thead><tbody id="tb"></tbody></table></details>
+<details><summary>Cách tính và giới hạn</summary><ul>
+<li>Mỗi ô shop ra tướng cần tìm với xác suất: tỉ lệ bậc giá ở cấp của bạn × số bản còn lại ÷ tổng số bản còn lại của bậc giá đó.</li>
+<li>Mỗi lần roll tốn 2 vàng cho 5 ô. Gặp tướng cần tìm là mua ngay, dừng khi đủ bản hoặc không còn đủ vàng để roll thêm và mua một bản.</li>
+<li>Không tính shop đang mở, shop miễn phí đầu vòng, lõi, vật phẩm nhân bản hay tướng khác mà bạn mua kèm.</li>
+<li>Phép tính coi mọi tướng cùng giá đều có trong kho. Nếu có tướng chưa mở khóa, kho nhỏ hơn và xác suất thật cao hơn một chút.</li>
+<li>Không có các tướng 7 vàng, vì bảng tỉ lệ shop không ghi bậc giá này.</li>
+</ul></details>
+</div></main>
+<footer><div class="in"><p>Tỉ lệ shop và danh sách tướng: Riot Data Dragon, bản 16.24.1. Số bản mỗi tướng (30, 25, 18, 10, 9): <a href="https://tftraits.com/pool-sizes/">TFTraits</a>. Bản cập nhật sau có thể thay đổi các số này.</p>
+<p style="margin-top:8px">Trang này không được Riot Games xác nhận hay bảo trợ, và không phản ánh quan điểm của Riot Games. Riot Games và Teamfight Tactics là thương hiệu của Riot Games, Inc.</p></div></footer>
+<script>
+// ---- Dữ liệu mùa: sửa ở đây khi Riot cập nhật ----
+const ODDS={1:[100,0,0,0,0],2:[100,0,0,0,0],3:[75,25,0,0,0],4:[55,30,15,0,0],5:[45,33,20,2,0],6:[30,40,25,5,0],7:[16,30,43,10,1],8:[15,20,32,30,3],9:[10,17,25,33,15],10:[5,10,20,40,25],11:[1,2,12,50,35]};
+const COPIES=[30,25,18,10,9];
+const CHAMPS=[
+"Elise,Gnar,Katarina,Kayn,Kennen,Kobuko,Lillia,Neeko,Olaf,Sett,Taric,Varus,Yunara,Ziggs,Zoe",
+"Annie,Ashe,Camille,Ezreal,Gragas,Illaoi,Jax,Karthus,Lucian,Lulu,Lux,Nasus,Qiyana,Renata Glasc,Renekton,Samira,Seraphine,Tristana",
+"Amumu,Bard,Braum,Briar,Draven,Ekko,Evelynn,Galio,K'Sante,Kai'Sa,Malzahar,Senna,Swain,Syndra,Tibbers,Viego",
+"Ahri,Alistar,Alune,Aurora,Garen,Graves,Jhin,Jinx,Kayle,Leona,Locke,Mel,Shyvana,Thresh,Vayne,Wukong,Xayah,Yasuo,Yone,Yorick,Yuumi,Zac",
+"Akali (K/DA),Akali (True Damage),Aphelios,Dr. Mundo,Gwen,Janna,Lee Sin,Miss Fortune,Mordekaiser,Nidalee,Nunu & Willump,Pyke,Rell,Taliyah,Teemo,Twisted Fate,Vi,Vladimir,Zeri"
+].map(s=>s.split(','));
+const ROLL=2,SLOTS=5,MAXG=400;
+
+// Trả về mảng v[g] = P(mua đủ `need` bản khi có g vàng), g = 0..G.
+// p: tỉ lệ bậc giá; left: bản còn lại của tướng; pool: tổng bản còn lại của bậc giá.
+function solve(G,need,p,left,pool,price){
+  if(need<=0)return new Float64Array(G+1).fill(1);
+  if(left<need||p<=0)return new Float64Array(G+1);
+  const mk=()=>Array.from({length:need+1},()=>new Float64Array(G+1));
+  const S=Array.from({length:SLOTS+1},mk); // S[s][n][g]: còn s ô chưa xem, thiếu n bản
+  for(let g=0;g<=G;g++){
+    for(let s=0;s<=SLOTS;s++)S[s][0][g]=1;
+    for(let n=1;n<=need;n++){
+      const got=need-n,q=p*(left-got)/(pool-got);
+      S[0][n][g]=g>=ROLL+price?S[SLOTS][n][g-ROLL]:0;
+      for(let s=1;s<=SLOTS;s++)S[s][n][g]=q*(g>=price?S[s-1][n-1][g-price]:0)+(1-q)*S[s-1][n][g];
+    }
+  }
+  return S[0][need];
+}
+{
+const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const nf=new Intl.NumberFormat('vi-VN',{maximumFractionDigits:1});
+const pct=v=>v<=0?'0%':v<.001?'<0,1%':v<1&&v>.999?'>99,9%':nf.format(v*100)+'%';
+const st={champ:'Ahri',star:2,level:8,gold:50,owned:1,taken:0,other:0};
+for(const [k,v] of new URLSearchParams(location.hash.slice(1)))if(k in st)st[k]=k==='champ'?v:parseInt(v,10)||0;
+CHAMPS.forEach((l,i)=>{const g=document.createElement('optgroup');g.label=(i+1)+' vàng';l.forEach(n=>g.append(new Option(n,n)));$('champ').append(g)});
+let curve,xmax;
+function limits(){
+  let i=CHAMPS.findIndex(l=>l.includes(st.champ));if(i<0){st.champ='Ahri';i=3}
+  const c=COPIES[i];st.star=st.star===3?3:2;
+  st.level=clamp(st.level,1,11);st.gold=clamp(st.gold,0,200);
+  st.owned=clamp(st.owned,0,Math.min(9,c));st.taken=clamp(st.taken,0,c-st.owned);
+  const om=c*(CHAMPS[i].length-1);st.other=clamp(st.other,0,om);
+  return {i,cost:i+1,c,max:{level:11,owned:Math.min(9,c),taken:c-st.owned,other:om,gold:200},min:{level:1,owned:0,taken:0,other:0,gold:0}};
+}
+function bar(label,v,tag,attr=''){return `<${tag} class="row" ${attr}><span>${label}</span><span><i style="width:${v*100}%"></i></span><b>${pct(v).replace('<','&lt;').replace('>','&gt;')}</b></${tag}>`}
+function draw(save=true){
+  const L=limits(),target=st.star===3?9:3,need=target-st.owned;
+  const left=L.c-st.owned-st.taken,pool=L.c*CHAMPS[L.i].length-st.owned-st.taken-st.other;
+  const run=(lv,n)=>solve(MAXG,n,ODDS[lv][L.i]/100,left,pool,L.cost);
+  curve=run(st.level,need);const v=curve[st.gold];
+  document.documentElement.dataset.cost=L.cost;
+  $('champ').value=st.champ;$('star'+st.star).checked=true;$('slide').value=st.gold;
+  for(const k of ['level','owned','taken','other','gold']){
+    const e=$(k);e.min=L.min[k];e.max=L.max[k];e.value=st[k];
+    const b=e.parentNode.querySelectorAll('button');if(b.length){b[0].disabled=st[k]<=L.min[k];b[1].disabled=st[k]>=L.max[k]}
+  }
+  $('big').textContent=pct(v);
+  const rate=ODDS[st.level][L.i];
+  $('say').textContent=need<=0?`Bạn đã đủ bản để có ${st.champ} ${st.star} sao.`:`để có ${st.champ} ${st.star} sao với ${st.gold} vàng ở cấp ${st.level}.`;
+  $('stock').textContent=need<=0?'':left<need?`Kho chỉ còn ${left} bản, không đủ ${need} bản bạn cần.`:!rate?`Cấp ${st.level} không ra tướng ${L.cost} vàng.`:`Cần ${need} bản nữa, kho còn ${left}. Tỉ lệ bậc ${L.cost} vàng: ${rate}%.`;
+  const at=t=>{const g=curve.findIndex(x=>x>=t);return g<0?`trên ${MAXG}`:g};
+  $('need').textContent=need<=0||left<need||!rate?'':`Muốn đạt 50% cần ${at(.5)} vàng, muốn đạt 80% cần ${at(.8)} vàng.`;
+  const f=document.activeElement?.dataset?.lv;
+  $('levels').innerHTML=Object.keys(ODDS).filter(l=>ODDS[l][L.i]>0).map(l=>bar('Cấp '+l,run(l,need)[st.gold],'button',`data-lv="${l}" aria-pressed="${+l===st.level}"`)).join('');
+  if(f)$('levels').querySelector(`[data-lv="${f}"]`)?.focus();
+  $('atl').textContent=need>0?`Với ${st.gold} vàng ở cấp ${st.level}.`:'Không cần tìm thêm bản nào.';
+  $('copies').innerHTML=Array.from({length:Math.max(0,need)},(_,k)=>bar(k+1+' bản',run(st.level,k+1)[st.gold],'div')).join('');
+  $('tb').innerHTML=Array.from({length:15},(_,k)=>(k+1)*10).map(g=>`<tr><td>${g}</td><td>${pct(curve[g]).replace('<','&lt;').replace('>','&gt;')}</td></tr>`).join('');
+  plot();
+  if(save)try{history.replaceState(null,'','#'+new URLSearchParams(st))}catch{}
+}
+function plot(hover){
+  const s=$('chart'),W=s.clientWidth,H=s.clientHeight,l=44,r=12,t=14,b=44;if(!W||!curve)return;
+  xmax=st.gold>100?200:100;
+  const X=g=>l+(W-l-r)*g/xmax,Y=v=>t+(H-t-b)*(1-v),o='var(--on)';
+  let d='';for(let g=0;g<=xmax;g++)d+=(g?'L':'M')+X(g).toFixed(1)+' '+Y(curve[g]).toFixed(1);
+  let h='';
+  for(const v of [0,.5,1])h+=`<path d="M${l} ${Y(v)}H${W-r}" stroke="${o}" opacity="${v?.25:.6}"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end" fill="${o}">${v*100}%</text>`;
+  for(let k=0;k<=4;k++)h+=`<text x="${X(xmax*k/4)}" y="${H-b+18}" text-anchor="${k===4?'end':'middle'}" fill="${o}">${xmax*k/4}</text>`;
+  h+=`<text x="${(l+W-r)/2}" y="${H-6}" text-anchor="middle" fill="${o}">Vàng dùng để roll</text>`;
+  h+=`<path d="${d}L${X(xmax)} ${Y(0)}L${X(0)} ${Y(0)}Z" fill="${o}" opacity=".14"/><path d="${d}" fill="none" stroke="${o}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  const dot=(g,rad)=>`<path d="M${X(g)} ${Y(curve[g])}V${Y(0)}" stroke="${o}" stroke-dasharray="3 4"/><circle cx="${X(g)}" cy="${Y(curve[g])}" r="${rad}" fill="${o}" stroke="var(--c)" stroke-width="2"/>`;
+  h+=dot(st.gold,8);
+  if(hover!=null&&hover!==st.gold){
+    const tx=clamp(X(hover),l+62,W-r-62),ty=clamp(Y(curve[hover])-40,2,H-b-34);
+    h+=dot(hover,5)+`<rect x="${tx-62}" y="${ty}" width="124" height="28" rx="6" fill="${o}"/><text x="${tx}" y="${ty+19}" text-anchor="middle" fill="var(--c)" font-weight="600" style="${st.champ&&document.documentElement.dataset.cost==='5'?'fill:#ffd978':''}">${hover} vàng: ${pct(curve[hover]).replace('<','&lt;').replace('>','&gt;')}</text>`;
+  }
+  s.innerHTML=h;
+}
+const gx=e=>{const b=$('chart').getBoundingClientRect();return clamp(Math.round((e.clientX-b.left-44)/(b.width-56)*xmax),0,xmax)};
+$('chart').addEventListener('pointermove',e=>plot(gx(e)));
+$('chart').addEventListener('pointerleave',()=>plot());
+$('chart').addEventListener('click',e=>{st.gold=gx(e);draw()});
+$('champ').onchange=e=>{st.champ=e.target.value;st.other=0;draw()};
+$('star2').onchange=$('star3').onchange=e=>{st.star=+e.target.value;draw()};
+$('slide').oninput=e=>{st.gold=+e.target.value;draw(false)};
+$('slide').onchange=()=>draw();
+for(const k of ['level','owned','taken','other','gold']){
+  $(k).onchange=e=>{st[k]=parseInt(e.target.value,10)||0;draw()};
+  $(k).parentNode.querySelectorAll('button').forEach(b=>b.onclick=()=>{st[k]+=+b.dataset.d;draw()});
+}
+$('levels').onclick=e=>{const b=e.target.closest('[data-lv]');if(b){st.level=+b.dataset.lv;draw()}};
+const ro=new ResizeObserver(()=>plot());ro.observe($('chart'));
+draw(false);
+}
+</script>
+</body>
+</html>
