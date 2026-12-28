@@ -58,6 +58,17 @@ details ul{margin:0;padding-left:1.2em;max-width:70ch}
 details li{margin-bottom:6px}
 table{border-collapse:collapse;width:100%;max-width:420px;font-variant-numeric:tabular-nums}
 th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}
+.plan{margin-top:44px}
+.plan h2{font-size:24px;max-width:30ch;text-wrap:balance}
+.plan .form{margin:20px 0}
+.plan table{max-width:none;table-layout:fixed}
+.plan th,.plan td{text-align:left;padding:10px;vertical-align:top}
+.plan th:first-child{width:25%;padding-left:0;font-weight:600}
+.plan td b{display:block;font-size:20px;line-height:1.3;font-weight:500}
+.plan td small{color:var(--soft);font-size:13px;display:block;line-height:1.4}
+.plan td.win{background:var(--c);color:var(--on)}
+.plan td.win b{font-weight:750}.plan td.win small{color:inherit}
+input:disabled{opacity:.4}
 footer{color:var(--soft);font-size:14px;padding-top:0}
 a{color:inherit}
 @media(min-width:760px){.top{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}svg{height:290px}}
@@ -80,6 +91,14 @@ a{color:inherit}
 <div class="f"><label for="other">Tướng khác cùng giá đã bị mua</label><div class="step"><button data-d="-1" aria-label="Bớt một bản tướng khác">−</button><input type="number" inputmode="numeric" id="other"><button data-d="1" aria-label="Thêm một bản tướng khác">+</button></div><p class="hint">Tổng số bản cả bàn đang giữ, kể cả bạn. Không rõ thì để 0.</p></div>
 <div class="f" style="grid-column:1/-1"><label for="gold">Vàng dùng để roll và mua</label><div style="display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:14px"><input type="range" id="slide" min="0" max="200" aria-label="Kéo để chọn số vàng"><input type="number" inputmode="numeric" id="gold"></div><p class="hint" id="need"></p></div>
 </div>
+<section class="plan"><h2 id="verdict" aria-live="polite"></h2><p id="even"></p>
+<div id="planbox"><div class="form">
+<div class="f"><label for="xp">XP đang có</label><div class="step"><button data-d="-2" aria-label="Giảm XP">−</button><input type="number" inputmode="numeric" id="xp"><button data-d="2" aria-label="Tăng XP">+</button></div><p class="hint" id="xph"></p></div>
+<div class="f"><label for="bonus">Vàng thắng và chuỗi mỗi vòng</label><div class="step"><button data-d="-1" aria-label="Giảm vàng mỗi vòng">−</button><input type="number" inputmode="numeric" id="bonus"><button data-d="1" aria-label="Tăng vàng mỗi vòng">+</button></div><p class="hint">Thắng được 1, chuỗi được 1 đến 3. Chỉ dùng khi chờ thêm vòng.</p></div>
+</div>
+<table><thead><tr><th scope="col">Thời điểm</th><th scope="col">Roll luôn</th><th scope="col">Lên cấp rồi roll</th></tr></thead><tbody id="plan"></tbody></table>
+<p class="hint">Ô tô màu là cách có xác suất cao hơn trong hàng. Con số chỉ nói về việc tìm tướng: chưa tính máu mất khi chờ, chỗ đứng thêm khi lên cấp, hay việc đối thủ mua mất tướng.</p></div>
+</section>
 <div class="two">
 <section><h2>Cùng số vàng, ở cấp khác</h2><p class="hint">Chưa trừ vàng lên cấp. Bấm để chọn cấp.</p><div class="bars" id="levels"></div></section>
 <section><h2>Tìm được ít nhất bao nhiêu bản</h2><p class="hint" id="atl"></p><div class="bars" id="copies"></div></section>
@@ -88,16 +107,19 @@ a{color:inherit}
 <details><summary>Cách tính và giới hạn</summary><ul>
 <li>Mỗi ô shop ra tướng cần tìm với xác suất: tỉ lệ bậc giá ở cấp của bạn × số bản còn lại ÷ tổng số bản còn lại của bậc giá đó.</li>
 <li>Mỗi lần roll tốn 2 vàng cho 5 ô. Gặp tướng cần tìm là mua ngay, dừng khi đủ bản hoặc không còn đủ vàng để roll thêm và mua một bản.</li>
-<li>Không tính shop đang mở, shop miễn phí đầu vòng, lõi, vật phẩm nhân bản hay tướng khác mà bạn mua kèm.</li>
+<li>Không tính shop đang mở, lõi, vật phẩm nhân bản hay tướng khác mà bạn mua kèm.</li>
 <li>Phép tính coi mọi tướng cùng giá đều có trong kho. Nếu có tướng chưa mở khóa, kho nhỏ hơn và xác suất thật cao hơn một chút.</li>
+<li>Khi chờ, mỗi vòng cộng 5 vàng, tiền lãi (1 vàng cho mỗi 10 vàng, tối đa 5), vàng thắng và chuỗi bạn nhập, cùng 2 XP. Mỗi vòng cũng có một shop miễn phí, gặp tướng cần tìm thì mua ngay nếu đủ vàng.</li>
+<li>Mua XP tốn 4 vàng cho 4 XP. Phần so sánh chỉ xét lên một cấp, và dừng ở cấp 10.</li>
 <li>Không có các tướng 7 vàng, vì bảng tỉ lệ shop không ghi bậc giá này.</li>
 </ul></details>
 </div></main>
-<footer><div class="in"><p>Tỉ lệ shop và danh sách tướng: Riot Data Dragon, bản 16.24.1. Số bản mỗi tướng (30, 25, 18, 10, 9): <a href="https://tftraits.com/pool-sizes/">TFTraits</a>. Bản cập nhật sau có thể thay đổi các số này.</p>
+<footer><div class="in"><p>Tỉ lệ shop và danh sách tướng: Riot Data Dragon, bản 16.24.1. Số bản mỗi tướng (30, 25, 18, 10, 9): <a href="https://tftraits.com/pool-sizes/">TFTraits</a>. XP mỗi cấp: <a href="https://tftanalytics.com/en/tools/xp">TFT Analytics</a>. Bản cập nhật sau có thể thay đổi các số này.</p>
 <p style="margin-top:8px">Trang này không được Riot Games xác nhận hay bảo trợ, và không phản ánh quan điểm của Riot Games. Riot Games và Teamfight Tactics là thương hiệu của Riot Games, Inc.</p></div></footer>
 <script>
 // ---- Dữ liệu mùa: sửa ở đây khi Riot cập nhật ----
 const ODDS={1:[100,0,0,0,0],2:[100,0,0,0,0],3:[75,25,0,0,0],4:[55,30,15,0,0],5:[45,33,20,2,0],6:[30,40,25,5,0],7:[16,30,43,10,1],8:[15,20,32,30,3],9:[10,17,25,33,15],10:[5,10,20,40,25],11:[1,2,12,50,35]};
+const XP={1:2,2:2,3:6,4:10,5:20,6:36,7:60,8:68,9:68}; // XP để lên cấp kế tiếp
 const COPIES=[30,25,18,10,9];
 const CHAMPS=[
 "Elise,Gnar,Katarina,Kayn,Kennen,Kobuko,Lillia,Neeko,Olaf,Sett,Taric,Varus,Yunara,Ziggs,Zoe",
@@ -108,11 +130,10 @@ const CHAMPS=[
 ].map(s=>s.split(','));
 const ROLL=2,SLOTS=5,MAXG=400;
 
-// Trả về mảng v[g] = P(mua đủ `need` bản khi có g vàng), g = 0..G.
+// Trả về V[n][g] = P(mua đủ n bản còn thiếu khi có g vàng), n = 0..need, g = 0..G.
 // p: tỉ lệ bậc giá; left: bản còn lại của tướng; pool: tổng bản còn lại của bậc giá.
-function solve(G,need,p,left,pool,price){
-  if(need<=0)return new Float64Array(G+1).fill(1);
-  if(left<need||p<=0)return new Float64Array(G+1);
+function solveAll(G,need,p,left,pool,price){
+  if(need<=0||left<need||p<=0)return Array.from({length:Math.max(0,need)+1},(_,n)=>new Float64Array(G+1).fill(n?0:1));
   const mk=()=>Array.from({length:need+1},()=>new Float64Array(G+1));
   const S=Array.from({length:SLOTS+1},mk); // S[s][n][g]: còn s ô chưa xem, thiếu n bản
   for(let g=0;g<=G;g++){
@@ -123,13 +144,51 @@ function solve(G,need,p,left,pool,price){
       for(let s=1;s<=SLOTS;s++)S[s][n][g]=q*(g>=price?S[s-1][n-1][g-price]:0)+(1-q)*S[s-1][n][g];
     }
   }
-  return S[0][need];
+  return S[0];
+}
+const solve=(G,need,...a)=>solveAll(G,need,...a)[Math.max(0,need)];
+
+// So sánh roll luôn và lên một cấp rồi roll, sau khi chờ 0..rounds vòng.
+// o: {gold,xp,level,bonus,need,left,pool,price,odds(cấp)->tỉ lệ}
+function plans(o,rounds,G=MAXG){
+  const {need,left,pool,price}=o,memo={};
+  const roll=l=>memo[l]??=solveAll(G,need,o.odds(l),left,pool,price);
+  const income=g=>5+Math.min(5,Math.floor(g/10))+o.bonus;
+  // Một shop miễn phí ở cấp l, sau đó giá trị là T[n][g]
+  const free=(T,l)=>{
+    for(let s=0;s<SLOTS;s++){
+      const P=T;T=P.map((row,n)=>n?row.map((v,g)=>{
+        const got=need-n,q=left>=need?o.odds(l)*(left-got)/(pool-got):0;
+        return q*(g>=price?P[n-1][g-price]:v)+(1-q)*v}):row);
+    }
+    return T;
+  };
+  const path=[{l:o.level,x:o.xp,g:o.gold}],out=[];
+  for(let k=0;k<=rounds;k++){
+    if(k){ // cuối vòng: nhận vàng, 2 XP, có thể tự lên cấp
+      let {l,x,g}=path[k-1];g=Math.min(G,g+income(g));
+      if(XP[l]){x+=2;if(x>=XP[l]){x-=XP[l];l++}}
+      path.push({l,x,g});
+    }
+    const {l,x,g}=path[k],cost=XP[l]?Math.ceil((XP[l]-x)/4)*4:null;
+    const back=T=>{
+      for(let j=k;j>0;j--){
+        const F=free(T,path[j].l);
+        T=F.map(row=>row.map((_,h)=>row[Math.min(G,h+income(h))]));
+      }
+      return T[need][o.gold];
+    };
+    const A=roll(l),r={l,g,cost,stay:back(A),up:null};
+    if(cost!=null&&g>=cost){const B=roll(l+1);r.up=back(A.map((row,n)=>row.map((v,h)=>h>=cost?B[n][h-cost]:v)))}
+    out.push(r);
+  }
+  return out;
 }
 {
 const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const nf=new Intl.NumberFormat('vi-VN',{maximumFractionDigits:1});
 const pct=v=>v<=0?'0%':v<.001?'<0,1%':v<1&&v>.999?'>99,9%':nf.format(v*100)+'%';
-const st={champ:'Ahri',star:2,level:8,gold:50,owned:1,taken:0,other:0};
+const st={champ:'Ahri',star:2,level:8,gold:50,owned:1,taken:0,other:0,xp:0,bonus:0};
 for(const [k,v] of new URLSearchParams(location.hash.slice(1)))if(k in st)st[k]=k==='champ'?v:parseInt(v,10)||0;
 CHAMPS.forEach((l,i)=>{const g=document.createElement('optgroup');g.label=(i+1)+' vàng';l.forEach(n=>g.append(new Option(n,n)));$('champ').append(g)});
 let curve,xmax;
@@ -139,7 +198,8 @@ function limits(){
   st.level=clamp(st.level,1,11);st.gold=clamp(st.gold,0,200);
   st.owned=clamp(st.owned,0,Math.min(9,c));st.taken=clamp(st.taken,0,c-st.owned);
   const om=c*(CHAMPS[i].length-1);st.other=clamp(st.other,0,om);
-  return {i,cost:i+1,c,max:{level:11,owned:Math.min(9,c),taken:c-st.owned,other:om,gold:200},min:{level:1,owned:0,taken:0,other:0,gold:0}};
+  const xm=XP[st.level]?XP[st.level]-1:0;st.xp=clamp(st.xp,0,xm);st.bonus=clamp(st.bonus,0,4);
+  return {i,cost:i+1,c,max:{xp:xm,bonus:4,level:11,owned:Math.min(9,c),taken:c-st.owned,other:om,gold:200},min:{xp:0,bonus:0,level:1,owned:0,taken:0,other:0,gold:0}};
 }
 function bar(label,v,tag,attr=''){return `<${tag} class="row" ${attr}><span>${label}</span><span><i style="width:${v*100}%"></i></span><b>${pct(v).replace('<','&lt;').replace('>','&gt;')}</b></${tag}>`}
 function draw(save=true){
@@ -149,7 +209,7 @@ function draw(save=true){
   curve=run(st.level,need);const v=curve[st.gold];
   document.documentElement.dataset.cost=L.cost;
   $('champ').value=st.champ;$('star'+st.star).checked=true;$('slide').value=st.gold;
-  for(const k of ['level','owned','taken','other','gold']){
+  for(const k of ['level','owned','taken','other','gold','xp','bonus']){
     const e=$(k);e.min=L.min[k];e.max=L.max[k];e.value=st[k];
     const b=e.parentNode.querySelectorAll('button');if(b.length){b[0].disabled=st[k]<=L.min[k];b[1].disabled=st[k]>=L.max[k]}
   }
@@ -165,8 +225,33 @@ function draw(save=true){
   $('atl').textContent=need>0?`Với ${st.gold} vàng ở cấp ${st.level}.`:'Không cần tìm thêm bản nào.';
   $('copies').innerHTML=Array.from({length:Math.max(0,need)},(_,k)=>bar(k+1+' bản',run(st.level,k+1)[st.gold],'div')).join('');
   $('tb').innerHTML=Array.from({length:15},(_,k)=>(k+1)*10).map(g=>`<tr><td>${g}</td><td>${pct(curve[g]).replace('<','&lt;').replace('>','&gt;')}</td></tr>`).join('');
+  compare(L,need,left,pool);
   plot();
   if(save)try{history.replaceState(null,'','#'+new URLSearchParams(st))}catch{}
+}
+const esc=t=>t.replace('<','&lt;').replace('>','&gt;');
+function compare(L,need,left,pool){
+  const lv=st.level,mx=XP[lv],odds=l=>ODDS[l][L.i]/100;
+  $('xp').disabled=!mx;$('xph').textContent=mx?`Cần ${mx} XP để lên cấp ${lv+1}.`:`Bảng XP dừng ở cấp 10.`;
+  const R=plans({gold:st.gold,xp:st.xp,level:lv,bonus:st.bonus,need:Math.max(0,need),left,pool,price:L.cost,odds},4);
+  const eq=(a,b)=>Math.abs(a-b)<5e-4;
+  $('plan').innerHTML=R.map((r,k)=>{
+    const s=r.up!=null&&!eq(r.stay,r.up)?(r.up>r.stay?2:1):0;
+    const up=r.cost==null?'<b>–</b><small>Đã ở cấp tối đa</small>':r.up==null?`<b>–</b><small>Lên cấp tốn ${r.cost}, chỉ có ${r.g} vàng</small>`:`<b>${esc(pct(r.up))}</b><small>Cấp ${r.l+1}, còn ${r.g-r.cost} vàng</small>`;
+    return `<tr><th scope="row">${k?`Chờ ${k} vòng`:'Ngay bây giờ'}</th><td${s===1?' class="win"':''}><b>${esc(pct(r.stay))}</b><small>Cấp ${r.l}, có ${r.g} vàng</small></td><td${s===2?' class="win"':''}>${up}</td></tr>`}).join('');
+  const r=R[0],a=pct(r.stay);let h,e='';
+  if(need<=0)h='Đã đủ bản, không cần roll thêm';
+  else if(left<need)h='Kho không còn đủ bản để so sánh';
+  else if(!mx)h='Đã ở cấp tối đa, chỉ còn roll hoặc chờ';
+  else{
+    const cost=r.cost,A=solve(MAXG,need,odds(lv),left,pool,L.cost),B0=solve(MAXG,need,odds(lv+1),left,pool,L.cost),B=A.map((_,g)=>g>=cost?B0[g-cost]:0);
+    h=r.up==null?`Chưa đủ vàng lên cấp ${lv+1}`:eq(r.up,r.stay)?`Roll ở cấp ${lv} và lên cấp ${lv+1} ngang nhau`:r.up>r.stay?`Lên cấp ${lv+1} rồi roll dễ trúng hơn: ${pct(r.up)} so với ${a}`:`Roll ngay ở cấp ${lv} dễ trúng hơn: ${a} so với ${pct(r.up)}`;
+    let last=-1,from=-1;A.forEach((v,g)=>{if(v-B[g]>1e-6)last=g});
+    for(let g=last+1;g<=MAXG;g++)if(B[g]-A[g]>1e-6){from=g;break}
+    const o=ODDS[lv][L.i],n=ODDS[lv+1][L.i];
+    e=`Lên cấp ${lv+1} tốn ${cost} vàng, tỉ lệ bậc ${L.cost} vàng đổi từ ${o}% thành ${n}%. `+(n<=o?'Lên cấp không giúp tìm tướng này nhanh hơn.':from<0?`Dưới ${MAXG} vàng, roll luôn vẫn lợi hơn.`:`Lên cấp lợi hơn khi có từ ${from} vàng.`);
+  }
+  $('planbox').hidden=need<=0||left<need;$('verdict').textContent=h;$('even').textContent=e;
 }
 function plot(hover){
   const s=$('chart'),W=s.clientWidth,H=s.clientHeight,l=44,r=12,t=14,b=44;if(!W||!curve)return;
@@ -194,7 +279,7 @@ $('champ').onchange=e=>{st.champ=e.target.value;st.other=0;draw()};
 $('star2').onchange=$('star3').onchange=e=>{st.star=+e.target.value;draw()};
 $('slide').oninput=e=>{st.gold=+e.target.value;draw(false)};
 $('slide').onchange=()=>draw();
-for(const k of ['level','owned','taken','other','gold']){
+for(const k of ['level','owned','taken','other','gold','xp','bonus']){
   $(k).onchange=e=>{st[k]=parseInt(e.target.value,10)||0;draw()};
   $(k).parentNode.querySelectorAll('button').forEach(b=>b.onclick=()=>{st[k]+=+b.dataset.d;draw()});
 }
