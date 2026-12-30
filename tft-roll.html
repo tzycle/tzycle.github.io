@@ -69,6 +69,15 @@ th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}
 .plan td.win{background:var(--c);color:var(--on)}
 .plan td.win b{font-weight:750}.plan td.win small{color:inherit}
 input:disabled{opacity:.4}
+.plan h3{font-size:20px;line-height:1.25;margin:36px 0 4px}
+.zones{display:flex;gap:2px;margin-top:20px;position:relative;padding-top:34px}
+.zones span{height:14px;background:var(--line)}
+.zones .mid{background:var(--soft)}.zones .up{background:var(--m)}
+.zones em{font-style:normal;position:absolute;top:0;bottom:0;width:0;border-left:2px solid var(--ink)}
+.zones em b{position:absolute;top:0;left:0;transform:translateX(var(--sh,-50%));background:var(--ink);color:var(--bg);font:600 13px/1 inherit;font-family:inherit;padding:6px 8px;border-radius:6px;white-space:nowrap}
+.key{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:4px 20px;margin:12px 0 0;padding:0;list-style:none;font-size:14px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:8px;background:var(--line)}
+.key .mid i{background:var(--soft)}.key .up i{background:var(--m)}
 footer{color:var(--soft);font-size:14px;padding-top:0}
 a{color:inherit}
 @media(min-width:760px){.top{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}svg{height:290px}}
@@ -91,13 +100,20 @@ a{color:inherit}
 <div class="f"><label for="other">Tướng khác cùng giá đã bị mua</label><div class="step"><button data-d="-1" aria-label="Bớt một bản tướng khác">−</button><input type="number" inputmode="numeric" id="other"><button data-d="1" aria-label="Thêm một bản tướng khác">+</button></div><p class="hint">Tổng số bản cả bàn đang giữ, kể cả bạn. Không rõ thì để 0.</p></div>
 <div class="f" style="grid-column:1/-1"><label for="gold">Vàng dùng để roll và mua</label><div style="display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:14px"><input type="range" id="slide" min="0" max="200" aria-label="Kéo để chọn số vàng"><input type="number" inputmode="numeric" id="gold"></div><p class="hint" id="need"></p></div>
 </div>
-<section class="plan"><h2 id="verdict" aria-live="polite"></h2><p id="even"></p>
-<div id="planbox"><div class="form">
+<section class="plan"><h2 id="dec" aria-live="polite"></h2><p id="why"></p>
+<div id="decbox"><div class="zones" id="zones"></div><ul class="key" id="key"></ul>
+<div class="form">
 <div class="f"><label for="xp">XP đang có</label><div class="step"><button data-d="-2" aria-label="Giảm XP">−</button><input type="number" inputmode="numeric" id="xp"><button data-d="2" aria-label="Tăng XP">+</button></div><p class="hint" id="xph"></p></div>
-<div class="f"><label for="bonus">Vàng thắng và chuỗi mỗi vòng</label><div class="step"><button data-d="-1" aria-label="Giảm vàng mỗi vòng">−</button><input type="number" inputmode="numeric" id="bonus"><button data-d="1" aria-label="Tăng vàng mỗi vòng">+</button></div><p class="hint">Thắng được 1, chuỗi được 1 đến 3. Chỉ dùng khi chờ thêm vòng.</p></div>
+<div class="f"><label for="gap"></label><div class="step"><button data-d="-0.1" aria-label="Giảm lợi ích lên sao">−</button><input type="number" inputmode="decimal" id="gap" step=0.01><button data-d="0.1" aria-label="Tăng lợi ích lên sao">+</button></div><p class="hint" id="gaph"></p></div>
+<div class="f"><label for="lift"></label><div class="step"><button data-d="-0.1" aria-label="Giảm lợi ích lên cấp">−</button><input type="number" inputmode="decimal" id="lift" step=0.01><button data-d="0.1" aria-label="Tăng lợi ích lên cấp">+</button></div><p class="hint" id="lifth"></p></div>
+</div>
+<p class="hint">Tính cho một vòng, khi máu của hai lựa chọn như nhau. Số trên các trang thống kê thường phóng đại, vì người mạnh sẵn mới hay có 2 sao và cấp cao. Do đó, trang chỉ ghi "khá chắc" khi kết luận vẫn đúng dù một trong hai số bị phóng đại gấp đôi. Dùng để xem lại trận đã đấu.</p></div>
+<div id="planbox"><h3 id="verdict"></h3><p id="even"></p>
+<div class="form">
+<div class="f"><label for="bonus">Vàng thắng và chuỗi mỗi vòng</label><div class="step"><button data-d="-1" aria-label="Giảm vàng mỗi vòng">−</button><input type="number" inputmode="numeric" id="bonus"><button data-d="1" aria-label="Tăng vàng mỗi vòng">+</button></div><p class="hint" id="bonush">Thắng được 1, chuỗi được 1 đến 3. Chỉ dùng khi chờ thêm vòng.</p></div>
 </div>
 <table><thead><tr><th scope="col">Thời điểm</th><th scope="col">Roll luôn</th><th scope="col">Lên cấp rồi roll</th></tr></thead><tbody id="plan"></tbody></table>
-<p class="hint">Ô tô màu là cách có xác suất cao hơn trong hàng. Con số chỉ nói về việc tìm tướng: chưa tính máu mất khi chờ, chỗ đứng thêm khi lên cấp, hay việc đối thủ mua mất tướng.</p></div>
+<p class="hint">Ô tô màu là cách dễ trúng hơn trong hàng, chưa hẳn là cách nên chọn. Con số chỉ nói về việc tìm tướng: chưa tính máu mất khi chờ, chỗ đứng thêm khi lên cấp, hay việc đối thủ mua mất tướng.</p></div>
 </section>
 <div class="two">
 <section><h2>Cùng số vàng, ở cấp khác</h2><p class="hint">Chưa trừ vàng lên cấp. Bấm để chọn cấp.</p><div class="bars" id="levels"></div></section>
@@ -110,11 +126,12 @@ a{color:inherit}
 <li>Không tính shop đang mở, lõi, vật phẩm nhân bản hay tướng khác mà bạn mua kèm.</li>
 <li>Phép tính coi mọi tướng cùng giá đều có trong kho. Nếu có tướng chưa mở khóa, kho nhỏ hơn và xác suất thật cao hơn một chút.</li>
 <li>Khi chờ, mỗi vòng cộng 5 vàng, tiền lãi (1 vàng cho mỗi 10 vàng, tối đa 5), vàng thắng và chuỗi bạn nhập, cùng 2 XP. Mỗi vòng cũng có một shop miễn phí, gặp tướng cần tìm thì mua ngay nếu đủ vàng.</li>
+<li>Phần "nên roll hay lên cấp": lên cấp có lợi khi giá trị của cấp mới lớn hơn mức giảm cơ hội trúng nhân với lợi ích lên sao. Vàng còn thừa sau khi trúng không được tính.</li>
 <li>Mua XP tốn 4 vàng cho 4 XP. Phần so sánh chỉ xét lên một cấp, và dừng ở cấp 10.</li>
 <li>Không có các tướng 7 vàng, vì bảng tỉ lệ shop không ghi bậc giá này.</li>
 </ul></details>
 </div></main>
-<footer><div class="in"><p>Tỉ lệ shop và danh sách tướng: Riot Data Dragon, bản 16.24.1. Số bản mỗi tướng (30, 25, 18, 10, 9): <a href="https://tftraits.com/pool-sizes/">TFTraits</a>. XP mỗi cấp: <a href="https://tftanalytics.com/en/tools/xp">TFT Analytics</a>. Bản cập nhật sau có thể thay đổi các số này.</p>
+<footer><div class="in"><p>Tỉ lệ shop và danh sách tướng: Riot Data Dragon, bản 16.24.1. Số bản mỗi tướng (30, 25, 18, 10, 9): <a href="https://tftraits.com/pool-sizes/">TFTraits</a>. XP mỗi cấp: <a href="https://tftanalytics.com/en/tools/xp">TFT Analytics</a>. Mức 1,5 hạng khi lên 2 sao: <a href="https://tftanalytics.com/en/guides/econ-leveling-mistakes">TFT Analytics</a>, bản 19.1, chung mọi carry. Bản cập nhật sau có thể thay đổi các số này.</p>
 <p style="margin-top:8px">Trang này không được Riot Games xác nhận hay bảo trợ, và không phản ánh quan điểm của Riot Games. Riot Games và Teamfight Tactics là thương hiệu của Riot Games, Inc.</p></div></footer>
 <script>
 // ---- Dữ liệu mùa: sửa ở đây khi Riot cập nhật ----
@@ -184,12 +201,25 @@ function plans(o,rounds,G=MAXG){
   }
   return out;
 }
+
+// Lên cấp hay roll? a, b: cơ hội trúng khi roll luôn / khi lên cấp trước.
+// gap: lên sao tốt hơn bao nhiêu hạng. lift: cấp mới tốt hơn bao nhiêu hạng (null nếu chưa biết).
+// even là điểm hòa vốn của lift; dưới low chắc chắn roll, trên high chắc chắn lên cấp.
+function decide(a,b,gap,lift){
+  const even=Math.max(0,gap*(a-b)),low=even/2,high=even*2;
+  let pick=null,sure=false;
+  if(b>=a-1e-9&&b>0){pick='up';sure=true}
+  else if(lift!=null&&lift!==even){pick=lift>even?'up':'roll';sure=lift<low||lift>high}
+  return {even,low,high,pick,sure};
+}
 {
 const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const nf=new Intl.NumberFormat('vi-VN',{maximumFractionDigits:1});
 const pct=v=>v<=0?'0%':v<.001?'<0,1%':v<1&&v>.999?'>99,9%':nf.format(v*100)+'%';
-const st={champ:'Ahri',star:2,level:8,gold:50,owned:1,taken:0,other:0,xp:0,bonus:0};
-for(const [k,v] of new URLSearchParams(location.hash.slice(1)))if(k in st)st[k]=k==='champ'?v:parseInt(v,10)||0;
+const GAP={2:1.5,3:1};
+const st={champ:'Ahri',star:2,level:8,gold:70,owned:1,taken:0,other:0,xp:location.hash.length>1?0:40,bonus:0,gap:null,lift:null};
+const dec=v=>{const n=parseFloat(String(v).replace(',','.'));return Number.isFinite(n)?Math.round(n*100)/100:null};
+for(const [k,v] of new URLSearchParams(location.hash.slice(1)))if(k in st)st[k]=k==='champ'?v:k==='gap'||k==='lift'?dec(v):parseInt(v,10)||0;
 CHAMPS.forEach((l,i)=>{const g=document.createElement('optgroup');g.label=(i+1)+' vàng';l.forEach(n=>g.append(new Option(n,n)));$('champ').append(g)});
 let curve,xmax;
 function limits(){
@@ -199,7 +229,8 @@ function limits(){
   st.owned=clamp(st.owned,0,Math.min(9,c));st.taken=clamp(st.taken,0,c-st.owned);
   const om=c*(CHAMPS[i].length-1);st.other=clamp(st.other,0,om);
   const xm=XP[st.level]?XP[st.level]-1:0;st.xp=clamp(st.xp,0,xm);st.bonus=clamp(st.bonus,0,4);
-  return {i,cost:i+1,c,max:{xp:xm,bonus:4,level:11,owned:Math.min(9,c),taken:c-st.owned,other:om,gold:200},min:{xp:0,bonus:0,level:1,owned:0,taken:0,other:0,gold:0}};
+  st.gap=clamp(st.gap??GAP[st.star],0,7);if(st.lift!=null)st.lift=clamp(st.lift,0,7);
+  return {i,cost:i+1,c,max:{gap:7,lift:7,xp:xm,bonus:4,level:11,owned:Math.min(9,c),taken:c-st.owned,other:om,gold:200},min:{gap:0,lift:0,xp:0,bonus:0,level:1,owned:0,taken:0,other:0,gold:0}};
 }
 function bar(label,v,tag,attr=''){return `<${tag} class="row" ${attr}><span>${label}</span><span><i style="width:${v*100}%"></i></span><b>${pct(v).replace('<','&lt;').replace('>','&gt;')}</b></${tag}>`}
 function draw(save=true){
@@ -209,9 +240,9 @@ function draw(save=true){
   curve=run(st.level,need);const v=curve[st.gold];
   document.documentElement.dataset.cost=L.cost;
   $('champ').value=st.champ;$('star'+st.star).checked=true;$('slide').value=st.gold;
-  for(const k of ['level','owned','taken','other','gold','xp','bonus']){
-    const e=$(k);e.min=L.min[k];e.max=L.max[k];e.value=st[k];
-    const b=e.parentNode.querySelectorAll('button');if(b.length){b[0].disabled=st[k]<=L.min[k];b[1].disabled=st[k]>=L.max[k]}
+  for(const k of ['level','owned','taken','other','gold','xp','bonus','gap','lift']){
+    const e=$(k);e.min=L.min[k];e.max=L.max[k];e.value=st[k]??'';
+    const b=e.parentNode.querySelectorAll('button');if(b.length){b[0].disabled=(st[k]??0)<=L.min[k];b[1].disabled=st[k]>=L.max[k]}
   }
   $('big').textContent=pct(v);
   const rate=ODDS[st.level][L.i];
@@ -227,7 +258,37 @@ function draw(save=true){
   $('tb').innerHTML=Array.from({length:15},(_,k)=>(k+1)*10).map(g=>`<tr><td>${g}</td><td>${pct(curve[g]).replace('<','&lt;').replace('>','&gt;')}</td></tr>`).join('');
   compare(L,need,left,pool);
   plot();
-  if(save)try{history.replaceState(null,'','#'+new URLSearchParams(st))}catch{}
+  if(save)try{history.replaceState(null,'','#'+new URLSearchParams(Object.entries(st).filter(([,v])=>v!=null)))}catch{}
+}
+const rank=v=>v<.005?'dưới 0,01':new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2}).format(v);
+function advise(r,need,left,mx){
+  const lv=st.level,up=lv+1,ok=need>0&&left>=need&&mx;
+  $('decbox').hidden=!ok;
+  document.querySelector('label[for=gap]').textContent=`${st.star} sao hơn ${st.star-1} sao bao nhiêu hạng`;
+  $('gaph').textContent=st.star===2?'Hạng trung bình 1 sao trừ 2 sao, cùng tướng, đều 3 đồ. Số 1,5 là trung bình mọi carry.':'Hạng trung bình 2 sao trừ 3 sao, cùng tướng, đều 3 đồ. Số 1 chỉ là số tạm.';
+  document.querySelector('label[for=lift]').textContent=mx?`Cấp ${up} hơn cấp ${lv} bao nhiêu hạng`:'';
+  $('lifth').textContent='Lấy hiệu hạng trung bình của cùng đội hình ở hai cấp. Để trống nếu chưa biết.';
+  let h,w='';
+  const D=r.up==null?null:decide(r.stay,r.up,st.gap,st.lift),none=D&&r.stay<.005&&r.up<.005;
+  if(need<=0)h='Đã đủ bản, không cần chọn';
+  else if(left<need)h='Kho không còn đủ bản để so sánh';
+  else if(!mx)h='Đã ở cấp tối đa, không còn lựa chọn lên cấp';
+  else if(!D){h=`Chưa đủ vàng lên cấp ${up}`;w=`Lên cấp tốn ${r.cost} vàng mà bạn có ${r.g}. Lựa chọn lúc này là roll hoặc giữ vàng.`}
+  else if(none){h='Cả hai cách đều gần như không trúng';w='Thêm vàng, hoặc xem các hàng chờ thêm vòng ở bảng dưới.'}
+  else{
+    const drop=r.stay>r.up?`Lên cấp làm cơ hội trúng giảm từ ${pct(r.stay)} xuống ${pct(r.up)}.`:`Lên cấp không làm giảm cơ hội trúng: ${pct(r.up)} so với ${pct(r.stay)} khi roll luôn.`;
+    if(!D.pick)h=st.lift==null?D.even<.005?`Lên cấp ${up} gần như không mất gì`:`Lên cấp ${up} phải đáng hơn ${rank(D.even)} hạng`:'Hai cách ngang nhau';
+    else if(D.sure)h=D.pick==='up'?`Nên lên cấp ${up}, khá chắc`:`Nên roll ở cấp ${lv}, khá chắc`;
+    else h=`Sát nút, hơi nghiêng về ${D.pick==='up'?`lên cấp ${up}`:`roll ở cấp ${lv}`}`;
+    w=drop+(r.stay>r.up?` Để hòa vốn, cấp ${up} phải tốt hơn cấp ${lv} ít nhất ${rank(D.even)} hạng.`+(st.lift==null?' Nhập số của bạn ở dưới để xem kết luận.':` Bạn nhập ${rank(st.lift).replace('dưới 0,01','0')}.`):'');
+  }
+  $('dec').textContent=h;$('why').textContent=w;
+  const show=D&&!none&&D.even>=.005;$('zones').hidden=$('key').hidden=!show;$('zones').style.display=show?'':'none';$('key').style.display=show?'':'none';
+  if(show){
+    const top=Math.max(D.high*1.4,(st.lift??0)*1.1),at=st.lift??D.even,f=at/top*100;
+    $('zones').innerHTML=`<span style="flex:${D.low/top*100}"></span><span class="mid" style="flex:${(D.high-D.low)/top*100}"></span><span class="up" style="flex:${(top-D.high)/top*100}"></span><em style="left:${f}%"><b style="--sh:${f<15?'-10%':f>85?'-90%':'-50%'}">${st.lift==null?'Hòa vốn':'Bạn nhập'} ${esc(rank(at).replace('dưới 0,01','0'))}</b></em>`;
+    $('key').innerHTML=`<li><i></i>Dưới ${rank(D.low)}: roll</li><li class="mid"><i></i>Ở giữa: sát nút</li><li class="up"><i></i>Trên ${rank(D.high)}: lên cấp ${up}</li>`;
+  }
 }
 const esc=t=>t.replace('<','&lt;').replace('>','&gt;');
 function compare(L,need,left,pool){
@@ -239,17 +300,18 @@ function compare(L,need,left,pool){
     const s=r.up!=null&&!eq(r.stay,r.up)?(r.up>r.stay?2:1):0;
     const up=r.cost==null?'<b>–</b><small>Đã ở cấp tối đa</small>':r.up==null?`<b>–</b><small>Lên cấp tốn ${r.cost}, chỉ có ${r.g} vàng</small>`:`<b>${esc(pct(r.up))}</b><small>Cấp ${r.l+1}, còn ${r.g-r.cost} vàng</small>`;
     return `<tr><th scope="row">${k?`Chờ ${k} vòng`:'Ngay bây giờ'}</th><td${s===1?' class="win"':''}><b>${esc(pct(r.stay))}</b><small>Cấp ${r.l}, có ${r.g} vàng</small></td><td${s===2?' class="win"':''}>${up}</td></tr>`}).join('');
+  advise(R[0],need,left,mx);
   const r=R[0],a=pct(r.stay);let h,e='';
   if(need<=0)h='Đã đủ bản, không cần roll thêm';
   else if(left<need)h='Kho không còn đủ bản để so sánh';
   else if(!mx)h='Đã ở cấp tối đa, chỉ còn roll hoặc chờ';
   else{
     const cost=r.cost,A=solve(MAXG,need,odds(lv),left,pool,L.cost),B0=solve(MAXG,need,odds(lv+1),left,pool,L.cost),B=A.map((_,g)=>g>=cost?B0[g-cost]:0);
-    h=r.up==null?`Chưa đủ vàng lên cấp ${lv+1}`:eq(r.up,r.stay)?`Roll ở cấp ${lv} và lên cấp ${lv+1} ngang nhau`:r.up>r.stay?`Lên cấp ${lv+1} rồi roll dễ trúng hơn: ${pct(r.up)} so với ${a}`:`Roll ngay ở cấp ${lv} dễ trúng hơn: ${a} so với ${pct(r.up)}`;
+    h=r.up==null?`Cơ hội trúng nếu chờ thêm vòng`:eq(r.up,r.stay)?`Roll ở cấp ${lv} và lên cấp ${lv+1} ngang nhau`:r.up>r.stay?`Lên cấp ${lv+1} rồi roll dễ trúng hơn: ${pct(r.up)} so với ${a}`:`Roll ngay ở cấp ${lv} dễ trúng hơn: ${a} so với ${pct(r.up)}`;
     let last=-1,from=-1;A.forEach((v,g)=>{if(v-B[g]>1e-6)last=g});
     for(let g=last+1;g<=MAXG;g++)if(B[g]-A[g]>1e-6){from=g;break}
     const o=ODDS[lv][L.i],n=ODDS[lv+1][L.i];
-    e=`Lên cấp ${lv+1} tốn ${cost} vàng, tỉ lệ bậc ${L.cost} vàng đổi từ ${o}% thành ${n}%. `+(n<=o?'Lên cấp không giúp tìm tướng này nhanh hơn.':from<0?`Dưới ${MAXG} vàng, roll luôn vẫn lợi hơn.`:`Lên cấp lợi hơn khi có từ ${from} vàng.`);
+    e=`Lên cấp ${lv+1} tốn ${cost} vàng, tỉ lệ bậc ${L.cost} vàng đổi từ ${o}% thành ${n}%. `+(n<=o?'Lên cấp không giúp dễ trúng tướng này hơn.':from<0?`Dưới ${MAXG} vàng, roll luôn vẫn dễ trúng hơn.`:`Từ ${from} vàng trở lên, lên cấp trước mới dễ trúng hơn.`);
   }
   $('planbox').hidden=need<=0||left<need;$('verdict').textContent=h;$('even').textContent=e;
 }
@@ -276,12 +338,12 @@ $('chart').addEventListener('pointermove',e=>plot(gx(e)));
 $('chart').addEventListener('pointerleave',()=>plot());
 $('chart').addEventListener('click',e=>{st.gold=gx(e);draw()});
 $('champ').onchange=e=>{st.champ=e.target.value;st.other=0;draw()};
-$('star2').onchange=$('star3').onchange=e=>{st.star=+e.target.value;draw()};
+$('star2').onchange=$('star3').onchange=e=>{st.star=+e.target.value;st.gap=null;draw()};
 $('slide').oninput=e=>{st.gold=+e.target.value;draw(false)};
 $('slide').onchange=()=>draw();
-for(const k of ['level','owned','taken','other','gold','xp','bonus']){
-  $(k).onchange=e=>{st[k]=parseInt(e.target.value,10)||0;draw()};
-  $(k).parentNode.querySelectorAll('button').forEach(b=>b.onclick=()=>{st[k]+=+b.dataset.d;draw()});
+for(const k of ['level','owned','taken','other','gold','xp','bonus','gap','lift']){
+  $(k).onchange=e=>{st[k]=k==='gap'||k==='lift'?dec(e.target.value):parseInt(e.target.value,10)||0;draw()};
+  $(k).parentNode.querySelectorAll('button').forEach(b=>b.onclick=()=>{st[k]=Math.round(((st[k]??0)+ +b.dataset.d)*100)/100;draw()});
 }
 $('levels').onclick=e=>{const b=e.target.closest('[data-lv]');if(b){st.level=+b.dataset.lv;draw()}};
 const ro=new ResizeObserver(()=>plot());ro.observe($('chart'));
